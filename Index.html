@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Multi-Channel Studio (1-100 Slots)</title>
+  <style>
+    :root {
+      --bg: #07090e;
+      --panel: rgba(20, 24, 34, 0.72);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hover: rgba(59, 130, 246, 0.45);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      padding: 28px 20px;
+      /* तगड़ा प्रीमियम डार्क ग्रेडिएंट + हल्का ग्रिड बैकग्राउंड */
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.18) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.16) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.12) 0px, transparent 55%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 38px 38px, 38px 38px;
+      background-attachment: fixed;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff, #93c5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    h2 { margin: 0 0 12px; font-size: 1.2rem; color: #f8fafc; }
+    p { margin: 0 0 24px; color: var(--muted); }
+    .card {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: border-color 0.25s ease;
+    }
+    .card:hover {
+      border-color: var(--border-hover);
+    }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: rgba(10, 13, 20, 0.8);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+    .btn {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn:hover {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: rgba(42, 48, 60, 0.85);
+      box-shadow: none;
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: rgba(55, 64, 80, 0.95);
+      box-shadow: none;
+    }
+    .btn-google {
+      background: linear-gradient(135deg, #4285f4, #2b6cb0);
+    }
+    .status-note { font-size: 0.85rem; color: var(--success); margin-top: 8px; min-height: 1.2em; }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .slots-grid::-webkit-scrollbar { width: 6px; }
+    .slots-grid::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); border-radius: 10px; }
+    .slots-grid::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 10px; }
+
+    .slot-card {
+      background: rgba(11, 15, 25, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+    .slot-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(59, 130, 246, 0.5);
+    }
+    .slot-card.empty { opacity: 0.6; border-style: dashed; }
+    .slot-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 24px;
+    }
+    .channel-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .channel-info { flex: 1; min-width: 0; }
+    .channel-name { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .channel-status { font-size: 0.72rem; color: var(--success); }
+    .slot-card.empty .channel-status { color: var(--muted); }
+
+    .timer-box {
+      background: rgba(8, 11, 18, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+      text-align: center;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+    .timer-display {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 1.9rem;
+      font-weight: bold;
+      color: #60a5fa;
+      text-shadow: 0 0 18px rgba(59, 130, 246, 0.45);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>YouTube Multi-Channel Studio</h1>
+  <p>Client ID सेव करें, चैनल कनेक्ट करें और 1 से 100 स्लॉट्स में लोगो व स्टेटस देखें।</p>
+
+  <!-- 1. Client ID & Auth -->
+  <div class="card">
+    <h2>1. Google OAuth Configuration</h2>
+    <div class="form-group">
+      <label for="clientId">Google Client ID</label>
+      <input type="text" id="clientId" placeholder="YOUR_GOOGLE_CLIENT_ID_HERE" />
+    </div>
+    <div class="row-actions form-group">
+      <button class="btn" onclick="saveClientId()">Save Client ID</button>
+      <button class="btn btn-secondary" onclick="clearSavedData()">Clear Saved Data</button>
+    </div>
+    <div id="clientStatus" class="status-note"></div>
+    <hr style="border: 0; border-top: 1px solid var(--border); margin: 16px 0;" />
+    <button class="btn btn-google" onclick="connectGoogle()">+ कनेक्ट चैनल (Google)</button>
+  </div>
+
+  <!-- 2. Connected Channels (1 to 100 Slots) -->
+  <div class="card">
+    <h2>2. चैनल स्लॉट्स (<span id="channelCount">0</span> / 100 कनेक्टेड)</h2>
+    <div id="slotsGrid" class="slots-grid"></div>
+  </div>
+
+  <!-- 3. Video Upload -->
+  <div class="card">
+    <h2>3. वीडियो अपलोड</h2>
+    <div class="form-group">
+      <label>वीडियो फ़ाइल (.mp4, .mov)</label>
+      <input type="file" accept="video/*" id="videoFile" />
+    </div>
+    <div class="grid form-group">
+      <div>
+        <label>Title</label>
+        <input type="text" id="videoTitle" placeholder="वीडियो का शीर्षक" />
+      </div>
+      <div>
+        <label>Privacy Status</label>
+        <select id="privacyStatus">
+          <option value="private">Private</option>
+          <option value="unlisted">Unlisted</option>
+          <option value="public">Public</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="videoDesc" rows="3" placeholder="वीडियो का विवरण..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Tags (कॉमा से अलग करें)</label>
+      <input type="text" id="videoTags" placeholder="tech, tutorial" />
+    </div>
+    <button class="btn" onclick="startUpload()">सभी चैनल्स पर अपलोड करें</button>
+  </div>
+
+  <!-- 4. Automation & Engagement -->
+  <div class="card">
+    <h2>4. ऑटोमेशन और एंगेजमेंट</h2>
+
+    <div class="form-group">
+      <label>चैनल लिंक या नाम से सब्सक्राइब करें</label>
+      <div class="row-actions">
+        <input type="text" id="targetChannel" placeholder="YouTube चैनल का लिंक या नाम" style="flex:1; min-width: 220px;" />
+        <button class="btn" onclick="runSubscribe()">Subscribe All</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>वीडियो लिंक से लाइक करें</label>
+      <div class="row-actions">
+        <input type="text" id="targetVideoLike" placeholder="वीडियो का लिंक" style="flex:1; min-width: 220px;" />
+        <button class="btn" onclick="runLike()">Like All</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>फुल वीडियो वॉच टाइमर</label>
+      <div class="row-actions">
+        <input type="text" id="targetVideoWatch" placeholder="वीडियो का लिंक" style="flex:1; min-width: 220px;" />
+        <button class="btn" onclick="startWatchTimer()">Watch & Start Timer</button>
+      </div>
+      <div class="timer-box">
+        <div class="timer-display" id="watchTimer">00:00:00</div>
+        <div style="font-size: 0.8rem; color: var(--muted); margin-top: 4px;">लाइव वॉच प्रोग्रेस टाइमर</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const MAX_SLOTS = 100;
+  const STORAGE_CLIENT_KEY = 'yt_studio_client_id';
+  const STORAGE_CHANNELS_KEY = 'yt_studio_channels_v1';
+
+  let channels = [];
+  let timerInterval = null;
+  let totalSeconds = 0;
+
+  function init() {
+    const savedClientId = localStorage.getItem(STORAGE_CLIENT_KEY) || '';
+    document.getElementById('clientId').value = savedClientId;
+    if (savedClientId) {
+      setStatus('Client ID लोकल स्टोरेज से लोड हो गई है।');
+    }
+
+    try {
+      const savedChannels = JSON.parse(localStorage.getItem(STORAGE_CHANNELS_KEY) || '[]');
+      if (Array.isArray(savedChannels)) channels = savedChannels.slice(0, MAX_SLOTS);
+    } catch (_) {
+      channels = [];
+    }
+
+    renderSlots();
+  }
+
+  function setStatus(msg) {
+    document.getElementById('clientStatus').textContent = msg;
+  }
+
+  function saveClientId() {
+    const clientId = document.getElementById('clientId').value.trim();
+    if (!clientId) {
+      alert('कृपया पहले Google Client ID दर्ज करें।');
+      return;
+    }
+    localStorage.setItem(STORAGE_CLIENT_KEY, clientId);
+    setStatus('Client ID सेव हो गई है।');
+  }
+
+  function clearSavedData() {
+    localStorage.removeItem(STORAGE_CLIENT_KEY);
+    localStorage.removeItem(STORAGE_CHANNELS_KEY);
+    document.getElementById('clientId').value = '';
+    channels = [];
+    renderSlots();
+    setStatus('सेव किया गया डेटा हटा दिया गया है।');
+  }
+
+  function connectGoogle() {
+    const inputVal = document.getElementById('clientId').value.trim();
+    const savedVal = (localStorage.getItem(STORAGE_CLIENT_KEY) || '').trim();
+    const clientId = savedVal || inputVal;
+
+    if (!clientId) {
+      alert('कृपया पहले Google Client ID दर्ज करें और Save दबाएँ।');
+      return;
+    }
+    if (!savedVal && inputVal) {
+      localStorage.setItem(STORAGE_CLIENT_KEY, inputVal);
+      setStatus('Client ID सेव हो गई है।');
+    }
+    if (channels.length >= MAX_SLOTS) {
+      alert('सभी 100 स्लॉट्स भर चुके हैं।');
+      return;
+    }
+
+    const slotNum = channels.length + 1;
+    const mockChannel = {
+      slot: slotNum,
+      id: 'UC_' + Math.random().toString(36).slice(2, 11),
+      name: 'Creator Channel ' + slotNum,
+      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120&auto=format&fit=crop&q=80'
+    };
+
+    channels.push(mockChannel);
+    localStorage.setItem(STORAGE_CHANNELS_KEY, JSON.stringify(channels));
+    renderSlots();
+  }
+
+  function renderSlots() {
+    const grid = document.getElementById('slotsGrid');
+    document.getElementById('channelCount').textContent = channels.length;
+    grid.innerHTML = '';
+
+    for (let i = 1; i <= MAX_SLOTS; i++) {
+      const ch = channels[i - 1];
+      const div = document.createElement('div');
+      div.className = ch ? 'slot-card' : 'slot-card empty';
+
+      if (ch) {
+        div.innerHTML = `
+          <span class="slot-num">#${i}</span>
+          <img src="${ch.avatar}" class="channel-avatar" alt="Logo ${i}" />
+          <div class="channel-info">
+            <div class="channel-name">${ch.name}</div>
+            <div class="channel-status">Connected</div>
+          </div>
+        `;
+      } else {
+        div.innerHTML = `
+          <span class="slot-num">#${i}</span>
+          <div class="channel-avatar"></div>
+          <div class="channel-info">
+            <div class="channel-name">Slot ${i}</div>
+            <div class="channel-status">Empty</div>
+          </div>
+        `;
+      }
+      grid.appendChild(div);
+    }
+  }
+
+  function startUpload() {
+    const title = document.getElementById('videoTitle').value.trim();
+    if (!channels.length) return alert('कम से कम एक चैनल कनेक्ट करें।');
+    if (!title) return alert('वीडियो का टाइटल दर्ज करें।');
+    alert(`सभी ${channels.length} चैनल्स पर अपलोड प्रक्रिया शुरू की जा रही है...`);
+  }
+
+  function runSubscribe() {
+    const target = document.getElementById('targetChannel').value.trim();
+    if (!channels.length) return alert('कृपया चैनल कनेक्ट करें।');
+    if (!target) return alert('YouTube चैनल का लिंक या नाम दर्ज करें।');
+    alert(`सभी ${channels.length} चैनल्स के माध्यम से (${target}) को सब्सक्राइब किया जा रहा है...`);
+  }
+
+  function runLike() {
+    const target = document.getElementById('targetVideoLike').value.trim();
+    if (!channels.length) return alert('कृपया चैनल कनेक्ट करें।');
+    if (!target) return alert('वीडियो का लिंक दर्ज करें।');
+    alert(`सभी ${channels.length} चैनल्स के माध्यम से वीडियो को लाइक किया जा रहा है: ${target}`);
+  }
+
+  function startWatchTimer() {
+    const target = document.getElementById('targetVideoWatch').value.trim();
+    if (!target) return alert('वॉच टाइमर शुरू करने के लिए वीडियो का लिंक डालें।');
+
+    clearInterval(timerInterval);
+    totalSeconds = 0;
+    const display = document.getElementById('watchTimer');
+    display.textContent = '00:00:00';
+
+    alert('वॉच टाइमर सत्र शुरू हो गया है।');
+
+    timerInterval = setInterval(() => {
+      totalSeconds++;
+      const hrs = Math.floor(totalSeconds / 3600).toString().padStart(2, '0');
+      const mins = Math.floor((totalSeconds % 3600) / 60).toString().padStart(2, '0');
+      const secs = (totalSeconds % 60).toString().padStart(2, '0');
+      display.textContent = `${hrs}:${mins}:${secs}`;
+    }, 1000);
+  }
+
+  init();
+</script>
+
+</body>
+</html>
